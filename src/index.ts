@@ -15,7 +15,7 @@ app.use(cors());
 app.use(express.json());
 
 // serve static frontend (mount here)
-app.use(express.static(path.join(__dirname, '../public/index.html')));
+app.use(express.static(path.join(__dirname, '../public/')));
 // health
 app.get('/health', (_req, res) => res.json({ status: 'ok' }));
 // routes

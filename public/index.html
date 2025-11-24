@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inventory App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 2rem;
+      background: #f9f9f9;
+      font-size: 1.2rem; /* larger base font */
+    }
+    h1 {
+      margin-bottom: 1rem;
+      font-size: 2rem;
+      font-weight: bold;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin-top: 1rem;
+      background: #fff;
+      font-size: 1.2rem; /* larger text in table */
+    }
+    th, td {
+      border: 2px solid #333; /* thicker borders for visibility */
+      padding: 16px; /* more padding */
+      text-align: left;
+    }
+    th {
+      background: #eee;
+      font-weight: bold;
+      font-size: 1.3rem;
+    }
+    input[type="text"],
+    input[type="number"] {
+      width: 100%;
+      padding: 14px;
+      font-size: 1.2rem;
+      font-weight: bold; /* bold text in inputs */
+      box-sizing: border-box;
+    }
+    button {
+      padding: 14px 20px;
+      font-size: 1.2rem;
+      font-weight: bold;
+      cursor: pointer;
+      background: #0078d7;
+      color: white;
+      border: none;
+      border-radius: 4px;
+    }
+    button:hover {
+      background: #005fa3;
+    }
+    .form-row {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    .form-row > div {
+      flex: 1;
+    }
+  </style>
+</head>
+<body>
+  <h1>Inventory App</h1>
+
+  <form id="itemForm">
+    <div class="form-row">
+      <div><input name="name" type="text" placeholder="Item name" required /></div>
+      <div><input name="category" type="text" placeholder="Category" required /></div>
+      <div><input name="quantity" type="number" placeholder="Quantity" required /></div>
+      <div><input name="price" type="number" placeholder="Price" required /></div>
+      <div><button type="submit">Add Item</button></div>
+    </div>
+  </form>
+
+  <h2>Items</h2>
+  <table id="itemsTable">
+    <thead>
+      <tr><th>Name</th><th>Category</th><th>Quantity</th><th>Price</th></tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <script>
+    async function loadItems() {
+      const res = await fetch('/api/items');
+      const data = await res.json();
+      const tbody = document.querySelector('#itemsTable tbody');
+      tbody.innerHTML = '';
+      data.items.forEach(item => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td><strong>${item.name}</strong></td>
+          <td><strong>${item.category}</strong></td>
+          <td><strong>${item.quantity}</strong></td>
+          <td><strong>$${(item.priceCents / 100).toFixed(2)}</strong></td>
+        `;
+        tbody.appendChild(row);
+      });
+    }
+
+    async function deleteItems() {
+      await fetch('/api/items', { method: 'DELETE' });
+      loadItems();
+    }
+    
+    document.getElementById('itemForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const formData = new FormData(e.target);
+      const body = Object.fromEntries(formData.entries());
+      body.quantity = Number(body.quantity);
+      body.price = Number(body.price);
+
+      await fetch('/api/items', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      e.target.reset();
+      loadItems();
+    });
+
+    loadItems();
+  </script>
+</body>
+</html>
